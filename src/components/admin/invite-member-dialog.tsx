@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useMemo, useTransition, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 import { Mail, Check, Copy, Link as LinkIcon, Send, Eye, Ban } from 'lucide-react'
@@ -18,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { createInvitation, createInvitationLink, type InvitationDelivery, listTeamShareLinks, revokeInviteLink } from '@/app/invite/actions'
 import type { Employee } from '@/types/database'
+import { NewcomerIssueNotice } from './newcomer-issue-notice'
 
 interface Props {
   open: boolean
@@ -28,9 +28,11 @@ interface Props {
   candidates: Employee[]
   /** true: リーダーとして招待 / false: メンバーとして招待 */
   asManager?: boolean
+  /** 運用管理者（アカウントを発行できる）なら true。新しく入る方の案内の行き先が変わる */
+  canIssueAccounts?: boolean
 }
 
-export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, inviterName, candidates, asManager = false }: Props) {
+export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, inviterName, candidates, asManager = false, canIssueAccounts = false }: Props) {
   const joinLabel = asManager ? 'リーダー' : 'メンバー'
   const [mode, setMode] = useState<'member' | 'link'>('member')
 
@@ -165,7 +167,7 @@ export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, invit
     if (message.trim()) {
       lines.push('■ メッセージ', message.trim(), '')
     }
-    lines.push('■ 参加方法', '下記のリンクを開き、Googleアカウントでログインしてください。', '初めての方は自動的にアカウントが作成されます。', '', '▼ 参加する（ウェルカムページ）', externalUrl)
+    lines.push('■ 参加方法', '下記のリンクを開き、Googleアカウントでログインしてください。', '※ すでに Mission Board を使っている方向けのリンクです。はじめて使う方は、このリンクでは参加できません。店長に「アカウントの発行」を頼んでください（あなた専用のリンクが届きます）。', '', '▼ 参加する（ウェルカムページ）', externalUrl)
     return lines.join('\n')
   }
 
@@ -273,6 +275,8 @@ export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, invit
           </div>
         ) : (
           /* ==== 入力画面 ==== */
+          <div className="space-y-3">
+          <NewcomerIssueNotice canIssue={canIssueAccounts} />
           <Tabs value={mode} onValueChange={v => setMode(v as 'member' | 'link')}>
             <TabsList className="grid grid-cols-2 w-full">
               <TabsTrigger value="member" className="text-xs">
@@ -341,10 +345,6 @@ export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, invit
                 <p className="font-medium">LINE等で送る招待リンクを発行します</p>
                 <p className="text-[11px]">
                   すでに Mission Board のアカウントがある方が、リンクを開いてログインすると、このチームに参加できます（承認不要）。
-                </p>
-                <p className="text-[11px] font-medium">
-                  新しく入る方（まだアカウントの無い方）は、このリンクでは登録できません。
-                  <Link href="/account-request" className="underline">運用管理者にアカウントの発行を依頼する</Link>
                 </p>
                 <p className="text-[11px]">
                   このリンクは<span className="font-medium">複数人が使えます</span>。
@@ -426,6 +426,7 @@ export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, invit
               )}
             </TabsContent>
           </Tabs>
+          </div>
         )}
 
         <DialogFooter>

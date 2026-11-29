@@ -2767,6 +2767,7 @@ export function TeamManager({
           teamName={inviteDialog.teamName}
           asManager={inviteDialog.asManager}
           inviterName={currentEmployee.name}
+          canIssueAccounts={canAdminister(currentEmployee)}
           candidates={(() => {
             const memberIds = new Set(teamMembers.filter(m => m.team_id === inviteDialog.teamId).map(m => m.employee_id))
             const managerIds = new Set(teamManagers.filter(m => m.team_id === inviteDialog.teamId).map(m => m.employee_id))

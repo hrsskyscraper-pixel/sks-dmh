@@ -16,6 +16,7 @@ import {
   ExternalLink,
   ChevronDown,
   Mail,
+  AlertTriangle,
 } from 'lucide-react'
 
 interface Props {
@@ -99,6 +100,21 @@ export function WelcomeContent({
             </>
           )}
         </div>
+
+        {/* 新しく入る方は招待リンクでは登録できない（2026-10-27〜 運用管理者が発行する）。
+            ログインのボタンを押す前に気づけるよう、いちばん上に置く（2026-11-29 新しく入る方が押してから止まったため） */}
+        <Card className="border-2 border-amber-300 bg-amber-50">
+          <CardContent className="py-3 px-4 space-y-1.5">
+            <p className="text-sm font-bold text-amber-900 flex items-start gap-1.5">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-600" />
+              このリンクは、すでに Mission Board を使っている方向けです
+            </p>
+            <p className="text-xs text-amber-900 leading-relaxed">
+              <strong>はじめて Mission Board を使う方は、このリンクでは参加できません。</strong>
+              店長に「アカウントの発行」を頼んでください。運用管理者が発行すると、あなた専用のリンクが届きます。そのリンクから参加してください。
+            </p>
+          </CardContent>
+        </Card>
 
         {/* 招待者からのメッセージ */}
         {customMessage && (
@@ -233,14 +249,6 @@ export function WelcomeContent({
           </CardContent>
         </Card>
 
-        {/* 新しく入る方は招待リンクでは登録できない（2026-10-27〜 運用管理者が発行する） */}
-        <Card className="border-amber-200 bg-amber-50/60">
-          <CardContent className="py-3 px-4 text-xs text-amber-900 space-y-1">
-            <p className="font-bold">このリンクは、すでに Mission Board のアカウントがある方向けです</p>
-            <p>新しく入る方は、このリンクでは登録できません。店長に「アカウントの発行」を頼んでください。運用管理者が発行すると、あなた専用のリンクが届きます。</p>
-          </CardContent>
-        </Card>
-
         {/* Googleアカウントを持っていない場合 */}
         <div>
           <button
@@ -323,7 +331,7 @@ export function WelcomeContent({
             )}
           </Button>
           <p className="text-center text-[10px] text-gray-500 mt-1">
-            {selfSelect ? 'ログイン後、ご自身の所属を選んで参加できます' : `ログイン後、ワンタップで「${teamName}」に参加できます`}
+            {selfSelect ? 'すでに Mission Board を使っている方は、ログイン後、ご自身の所属を選んで参加できます' : `すでに Mission Board を使っている方は、ログイン後、ワンタップで「${teamName}」に参加できます`}
           </p>
         </div>
 

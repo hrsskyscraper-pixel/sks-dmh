@@ -6,6 +6,7 @@ import { Check, Copy, Send, Link as LinkIcon, Ban } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { NewcomerIssueNotice } from './newcomer-issue-notice'
 import { createSelfSelectInviteLink, revokeInviteLink } from '@/app/invite/actions'
 
 /**
@@ -48,7 +49,7 @@ export function SelfSelectInviteDialog({
       '',
       '下記リンクを開き、Googleアカウントでログイン後、',
       'ご自身の所属（店舗・部署・チーム）を選んで参加してください。',
-      '初めての方も自動でアカウントが作成されます。',
+      '※ すでに Mission Board を使っている方向けのリンクです。はじめて使う方は、このリンクでは参加できません。店長に「アカウントの発行」を頼んでください（あなた専用のリンクが届きます）。',
       '',
     ]
     if (message.trim()) lines.push('■ メッセージ', message.trim(), '')
@@ -106,6 +107,8 @@ export function SelfSelectInviteDialog({
 
         {!generated ? (
           <div className="space-y-3">
+            {/* 発行できるのは運用管理者以上なので、行き先はアカウントの発行 */}
+            <NewcomerIssueNotice canIssue />
             <p className="text-xs text-gray-600 leading-relaxed">
               共通リンクを1本発行します。受け取った方はリンクを開き、Googleログイン後に<strong>ご自身の所属（店舗・部署・チーム）を選んで参加</strong>します。店長グループLINE等にこの1本を投稿すれば、各自が自店舗を選んで登録できます。
             </p>
