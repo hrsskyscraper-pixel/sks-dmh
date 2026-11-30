@@ -167,13 +167,13 @@ export function InviteMemberDialog({ open, onOpenChange, teamId, teamName, invit
     if (message.trim()) {
       lines.push('■ メッセージ', message.trim(), '')
     }
-    lines.push('■ 参加方法', '下記のリンクを開き、Googleアカウントでログインしてください。', '※ すでに Mission Board を使っている方向けのリンクです。はじめて使う方は、このリンクでは参加できません。店長に「アカウントの発行」を頼んでください（あなた専用のリンクが届きます）。', '', '▼ 参加する（ウェルカムページ）', externalUrl)
+    lines.push('■ 参加方法', '下記のリンクを開き、Googleアカウントでログインしてください。', '※ すでに Mission Board を使っている方向けのリンクです。はじめて使う方は、このリンクでは参加できません。店長か運用管理者に「アカウントの発行」を頼んでください（あなた専用のリンクが届きます）。', '', '▼ 参加する（ウェルカムページ）', externalUrl)
     return lines.join('\n')
   }
 
   return (
     <Dialog open={open} onOpenChange={v => { onOpenChange(v); if (!v) reset() }}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-base flex items-center gap-2">
             <Mail className="w-4 h-4 text-orange-500" />

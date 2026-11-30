@@ -111,7 +111,7 @@ export function WelcomeContent({
             </p>
             <p className="text-xs text-amber-900 leading-relaxed">
               <strong>はじめて Mission Board を使う方は、このリンクでは参加できません。</strong>
-              店長に「アカウントの発行」を頼んでください。運用管理者が発行すると、あなた専用のリンクが届きます。そのリンクから参加してください。
+              店長か運用管理者に「アカウントの発行」を頼んでください。運用管理者が発行すると、あなた専用のリンクが届きます。そのリンクから参加してください。
             </p>
           </CardContent>
         </Card>
@@ -261,7 +261,7 @@ export function WelcomeContent({
           {showGoogleHelp && (
             <Card className="mt-1">
               <CardContent className="py-3 px-4 space-y-2 text-xs text-gray-700">
-                <p>新しく入る方は、まず店長に「アカウントの発行」を頼んでください。Google アカウントは無料で作れます。あなた専用のリンクが届いたら、そのリンクから参加してください。</p>
+                <p>新しく入る方は、まず店長か運用管理者に「アカウントの発行」を頼んでください。Google アカウントは無料で作れます。あなた専用のリンクが届いたら、そのリンクから参加してください。</p>
                 <a
                   href="https://accounts.google.com/signup"
                   target="_blank"

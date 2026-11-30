@@ -29,7 +29,7 @@ export function NewcomerIssueNotice({ canIssue }: { canIssue: boolean }) {
         {canIssue ? 'アカウントの発行へ' : 'アカウントの発行を依頼する'}
         <ArrowRight className="w-3.5 h-3.5" />
       </Link>
-      <p className="text-[10px] text-amber-800">招待リンクは、すでに Mission Board を使っている方が、別の店舗・チームに入るときに使います。</p>
+      <p className="text-[10px] text-amber-800">招待リンクは、すでに Mission Board を使っている方が、別の店舗・チームに入る・リーダーになるときに使います。</p>
     </div>
   )
 }
