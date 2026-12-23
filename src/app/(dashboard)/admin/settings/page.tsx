@@ -13,7 +13,7 @@ import { hasLeft } from '@/lib/left'
 import Link from 'next/link'
 import { FolderKanban, Upload, Award, ChevronRight, BookOpen, Tag, Briefcase, Bell, BarChart3, UserCheck, UserPlus } from 'lucide-react'
 import { canAdminister } from '@/lib/permissions'
-import { getEmailNotificationsSetting, getGradeWageUpSetting, getLineNotificationsSetting, getOpsTeamRecipientSetting, getQaModeratorSetting, getSeniorReviewSetting } from '@/lib/settings'
+import { getEmailNotificationsSetting, getGradeWageUpSetting, getLineNotificationsSetting, getOpsTeamRecipientSetting, getQaModeratorSetting, getSeniorReviewSetting, getLeftNotifySetting } from '@/lib/settings'
 
 export default async function SettingsPage() {
   const currentEmployee = await getCurrentEmployee()
@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   }
 
   const db = createAdminClient()
-  const [{ data: certifications }, emailSetting, lineSetting, opsSetting, { data: opsCandidatesRows }, qaModSetting, wageSetting, seniorSetting, { data: businessRoles }] = await Promise.all([
+  const [{ data: certifications }, emailSetting, lineSetting, opsSetting, { data: opsCandidatesRows }, qaModSetting, wageSetting, seniorSetting, { data: businessRoles }, leftNotifySetting] = await Promise.all([
     db
       .from('certifications')
       .select('id, name, description, icon, color, order_index, is_active, created_at')
@@ -37,6 +37,7 @@ export default async function SettingsPage() {
     getGradeWageUpSetting(),
     getSeniorReviewSetting(),
     db.from('business_roles').select('id, name, sort_order, full_name').order('sort_order'),
+    getLeftNotifySetting(),
   ])
   const titles = titleLookupOf(businessRoles)
   const opsCandidates: OpsCandidate[] = (opsCandidatesRows ?? []).map(e => ({
@@ -80,6 +81,14 @@ export default async function SettingsPage() {
           selectedIds={qaModSetting.ids}
           updatedBy={qaModSetting.updatedBy}
           updatedAt={qaModSetting.updatedAt}
+        />
+        {/* 店長が退職日を入れたときの通知先（2026-12-23） */}
+        <OpsTeamRecipients
+          kind="left"
+          candidates={seniorCandidates}
+          selectedIds={leftNotifySetting.ids}
+          updatedBy={leftNotifySetting.updatedBy}
+          updatedAt={leftNotifySetting.updatedAt}
         />
 
         {/* 管理者（マネージャー・エリアキャスト・課長など）の申請を承認する人（2026-10-23 B-④-3） */}

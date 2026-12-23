@@ -5,13 +5,13 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Users } from 'lucide-react'
-import { setOpsTeamRecipients, setQaModerators } from '@/app/(dashboard)/admin/settings/actions'
+import { setOpsTeamRecipients, setQaModerators, setLeftNotifyRecipients } from '@/app/(dashboard)/admin/settings/actions'
 
 export interface OpsCandidate { id: string; name: string; label: string; hasEmail: boolean; hasLine: boolean }
 
 interface Props {
-  /** ops: 改善提案・Q&A の通知先 ／ qa: Q&A の投稿を非表示にできる人（同じ選び方なので部品を共用） */
-  kind?: 'ops' | 'qa'
+  /** ops: 改善提案・Q&A の通知先 ／ qa: Q&A の投稿を非表示にできる人 ／ left: 店長が退職日を入れたときの通知先（同じ選び方なので部品を共用） */
+  kind?: 'ops' | 'qa' | 'left'
   candidates: OpsCandidate[]
   selectedIds: string[]
   updatedBy: string | null
@@ -34,6 +34,11 @@ const TEXT = {
     sub: '不適切な質問・回答を非表示にできる人（非表示は記録が残り、あとから戻せます）',
     saved: 'Q&A の投稿を非表示にできる人を保存しました',
   },
+  left: {
+    title: '退職の通知先',
+    sub: '店長が退職日を入れて止めたとき（取り消したときも）、メールで受け取る人',
+    saved: '退職の通知先を保存しました',
+  },
 } as const
 
 export function OpsTeamRecipients({ kind = 'ops', candidates, selectedIds: initial, updatedBy, updatedAt }: Props) {
@@ -44,7 +49,7 @@ export function OpsTeamRecipients({ kind = 'ops', candidates, selectedIds: initi
 
   const save = () => {
     startTransition(async () => {
-      const { error } = await (kind === 'qa' ? setQaModerators : setOpsTeamRecipients)([...selected])
+      const { error } = await (kind === 'qa' ? setQaModerators : kind === 'left' ? setLeftNotifyRecipients : setOpsTeamRecipients)([...selected])
       if (error) { toast.error(error); return }
       toast.success(t.saved)
     })
@@ -72,6 +77,11 @@ export function OpsTeamRecipients({ kind = 'ops', candidates, selectedIds: initi
           この通知は、メール・LINE の一括休止に<span className="font-semibold text-gray-700">関係なく届きます</span>。
           誰も選んでいないときは、運用管理者と開発者の全員に届きます。
         </p>
+      ) : kind === 'left' ? (
+        <p className="text-xs text-gray-500 leading-relaxed">
+          この通知は、メールの一括休止に<span className="font-semibold text-gray-700">関係なく届きます</span>（LINE には送りません）。
+          誰も選んでいないときは、上の「運営チームの通知先」と同じ人に届きます。
+        </p>
       ) : (
         <p className="text-xs text-gray-500 leading-relaxed">
           選んだ人だけが、Q&amp;A の質問・回答に「非表示にする」を出せます。誰も選んでいないときは、開発者だけです。
@@ -90,7 +100,7 @@ export function OpsTeamRecipients({ kind = 'ops', candidates, selectedIds: initi
               {c.name}
               <span className="ml-2 text-[10px] text-gray-400">{c.label}</span>
             </label>
-            {kind === 'ops' && (
+            {kind !== 'qa' && (
               <span className="text-[10px] text-gray-400 whitespace-nowrap">
                 {c.hasEmail ? 'メール' : 'メールなし'}{c.hasLine ? '・LINE' : ''}
               </span>

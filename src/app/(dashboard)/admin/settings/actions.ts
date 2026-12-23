@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getRealEmployee } from '@/lib/supabase/auth-cache'
 import { canAdminister } from '@/lib/permissions'
-import { getGradeWageUps, setEmailNotificationsEnabled, setGradeWageUps, setLineNotificationsEnabled, setOpsTeamRecipientIds, setQaModeratorIds, setSeniorReview, getSeniorReviewSetting } from '@/lib/settings'
+import { getGradeWageUps, setEmailNotificationsEnabled, setGradeWageUps, setLineNotificationsEnabled, setOpsTeamRecipientIds, setQaModeratorIds, setLeftNotifyRecipientIds, setSeniorReview, getSeniorReviewSetting } from '@/lib/settings'
 import { writeAuditLog } from '@/lib/audit'
 import { notLeftFilter } from '@/lib/left'
 
@@ -57,6 +57,22 @@ export async function setOpsTeamRecipients(ids: string[]): Promise<{ error?: str
   const { error } = await setOpsTeamRecipientIds(clean, me.id)
   if (error) return { error: '設定の保存に失敗しました' }
   await writeAuditLog({ action: 'ops_team_recipients_updated', actorId: me.id, details: { ids: clean } }).catch(console.error)
+  revalidatePath('/admin/settings')
+  return {}
+}
+
+/** 店長が退職日を入れた・取り消したときの通知先（2026-12-23）。システム管理者のみ。候補は運用管理者・開発者 */
+export async function setLeftNotifyRecipients(ids: string[]): Promise<{ error?: string }> {
+  const me = await getRealEmployee()
+  if (!me || !canAdminister(me)) return { error: '権限がありません' }
+  const asked = [...new Set(ids.filter(x => typeof x === 'string' && /^[0-9a-f-]{36}$/.test(x)))].slice(0, 50)
+  const { data: ok } = asked.length > 0
+    ? await createAdminClient().from('employees').select('id').in('id', asked).eq('status', 'approved').in('system_permission', ['ops_admin', 'developer'])
+    : { data: [] as { id: string }[] }
+  const clean = asked.filter(id => (ok ?? []).some(e => e.id === id))
+  const { error } = await setLeftNotifyRecipientIds(clean, me.id)
+  if (error) return { error: '設定の保存に失敗しました' }
+  await writeAuditLog({ action: 'left_notify_recipients_updated', actorId: me.id, details: { ids: clean } }).catch(console.error)
   revalidatePath('/admin/settings')
   return {}
 }

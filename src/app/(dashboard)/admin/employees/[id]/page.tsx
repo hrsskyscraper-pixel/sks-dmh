@@ -11,6 +11,10 @@ import { MySkillCharts } from '@/components/dashboard/my-skill-charts'
 import { canAdminister, canApprove, isTrainingLeader } from '@/lib/permissions'
 import { canViewEmail } from '@/lib/email-visibility'
 import type { SystemPermission } from '@/types/database'
+import { StoreLeaveCard } from '@/components/admin/store-leave-card'
+import { getStoreLeaveContext, storeLeaveDateRange } from '@/lib/store-leave'
+import { getLeftNotifyRecipientIds } from '@/lib/settings'
+import { todayJst } from '@/lib/left'
 
 export default async function EmployeeDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<{ add?: string }> }) {
   const currentEmployee = await getCurrentEmployee()
@@ -121,6 +125,15 @@ export default async function EmployeeDetailPage({ params, searchParams }: { par
     )
   }
 
+  // 店長が、自分の店舗のメンバーの退職日を入れて止める（2026-12-23）。表示は画面の相手（view-as）で判定し、保存は本人で判定する
+  const storeLeave = await getStoreLeaveContext(currentEmployee, employee)
+  let storeLeaveNotifyLabel = '運用管理者'
+  if (storeLeave.allowed) {
+    const ids = await getLeftNotifyRecipientIds()
+    const names = ids.length > 0 ? (allEmployees ?? []).filter(e => ids.includes(e.id)).map(e => `${e.name}さん`) : []
+    if (names.length > 0 && names.length <= 3) storeLeaveNotifyLabel = names.join('・')
+  }
+
   const employeeMap = Object.fromEntries((allEmployees ?? []).map(e => [e.id, e]))
   const memberTeamIds = (memberTeamRows ?? []).map(m => m.team_id)
   const isSelf = currentEmployee.id === id
@@ -177,6 +190,19 @@ export default async function EmployeeDetailPage({ params, searchParams }: { par
         }
       />
       <div className="px-4 pb-8 space-y-4">
+        {storeLeave.allowed && (
+          <StoreLeaveCard
+            employeeId={employee.id}
+            employeeName={employee.name}
+            storeNames={storeLeave.storeNames}
+            leftAt={employee.left_at}
+            canChange={storeLeave.setByActor}
+            minDate={storeLeaveDateRange().min}
+            maxDate={storeLeaveDateRange().max}
+            today={todayJst()}
+            notifyLabel={storeLeaveNotifyLabel}
+          />
+        )}
         {/* 登録の記録（招待者・承認者）: 承認権限のある人にのみ表示 */}
         {canApprove(currentEmployee) && (
           <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600 space-y-0.5">

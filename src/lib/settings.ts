@@ -15,6 +15,8 @@ import { notLeftFilter } from '@/lib/left'
  *   「月初だけ届く」状態を避けるため、メールと同じく明示的に止められるようにした。
  * - ops_team_recipient_ids      : 改善提案・Q&A の通知を「一括休止に関係なく」届ける運営チームの社員ID配列。
  *   未設定なら 運用管理者＋開発者 を宛先にする（従来どおり）。
+ * - left_notify_recipient_ids   : 店長が退職日を入れた・取り消したときの通知先の社員ID配列（2026-12-23）。
+ *   未設定なら運営チームの通知先（ops_team_recipient_ids → 運用管理者＋開発者）。
  */
 
 export const EMAIL_NOTIFICATIONS_ENABLED = 'email_notifications_enabled'
@@ -22,6 +24,8 @@ export const LINE_NOTIFICATIONS_ENABLED = 'line_notifications_enabled'
 export const OPS_TEAM_RECIPIENT_IDS = 'ops_team_recipient_ids'
 /** Q&A の投稿を非表示にできる社員ID配列（2026-10-21 原島さん確定 A-8） */
 export const QA_MODERATOR_IDS = 'qa_moderator_ids'
+/** 店長が退職日を入れた（止めた・取り消した）ときの通知先（2026-12-23 追加）。未設定なら運営チームの通知先 */
+export const LEFT_NOTIFY_RECIPIENT_IDS = 'left_notify_recipient_ids'
 /** 級ごとの上がる金額（円）。キーは社内資格名（2026-10-22 原島さん確定 A-5。メイトさんご本人の演出にだけ出す） */
 export const GRADE_WAGE_UPS = 'grade_wage_ups'
 
@@ -115,6 +119,19 @@ export async function getQaModeratorIds(): Promise<string[]> {
 export const setQaModeratorIds = (ids: string[], actorId: string) => setSetting(QA_MODERATOR_IDS, ids, actorId)
 export async function getQaModeratorSetting(): Promise<{ ids: string[] } & SettingMeta> {
   const row = await getSettingRow(QA_MODERATOR_IDS)
+  const v = row?.value
+  return { ids: Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [], updatedBy: row?.updatedBy ?? null, updatedAt: row?.updatedAt ?? null }
+}
+
+// ---------- 店長が退職日を入れたときの通知先 ----------
+export async function getLeftNotifyRecipientIds(): Promise<string[]> {
+  const row = await getSettingRow(LEFT_NOTIFY_RECIPIENT_IDS)
+  const v = row?.value
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+}
+export const setLeftNotifyRecipientIds = (ids: string[], actorId: string) => setSetting(LEFT_NOTIFY_RECIPIENT_IDS, ids, actorId)
+export async function getLeftNotifySetting(): Promise<{ ids: string[] } & SettingMeta> {
+  const row = await getSettingRow(LEFT_NOTIFY_RECIPIENT_IDS)
   const v = row?.value
   return { ids: Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [], updatedBy: row?.updatedBy ?? null, updatedAt: row?.updatedAt ?? null }
 }
