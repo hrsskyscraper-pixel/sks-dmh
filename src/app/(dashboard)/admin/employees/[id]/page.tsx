@@ -192,6 +192,7 @@ export default async function EmployeeDetailPage({ params, searchParams }: { par
       <div className="px-4 pb-8 space-y-4">
         {storeLeave.allowed && (
           <StoreLeaveCard
+            key={employee.left_at ?? 'none'}
             employeeId={employee.id}
             employeeName={employee.name}
             storeNames={storeLeave.storeNames}
