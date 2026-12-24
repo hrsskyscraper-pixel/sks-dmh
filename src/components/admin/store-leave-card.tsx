@@ -20,7 +20,7 @@ export function StoreLeaveCard({ employeeId, employeeName, storeNames, leftAt, c
   employeeName: string
   storeNames: string[]
   leftAt: string | null
-  /** いまの退職日を、この店長が入れたか */
+  /** いまの退職日を、この店長が入れたか（システム管理者は、いつでも true） */
   canChange: boolean
   minDate: string
   maxDate: string
@@ -38,9 +38,11 @@ export function StoreLeaveCard({ employeeId, employeeName, storeNames, leftAt, c
   const run = async (value: string | null) => {
     setPending(true)
     try {
-      const { error } = await setLeftAtByStoreLeader(employeeId, value)
+      const { error, notified } = await setLeftAtByStoreLeader(employeeId, value)
       if (error) { toast.error(error); return }
-      toast.success(value ? `${employeeName}さんの退職日を入れました。${notifyLabel}に知らせました` : `${employeeName}さんの退職日を取り消しました。${notifyLabel}に知らせました`)
+      const done = value ? `${employeeName}さんの退職日を入れました。` : `${employeeName}さんの退職日を取り消しました。`
+      if (notified && notified > 0) toast.success(`${done}${notifyLabel}にメールで知らせました`)
+      else toast.warning(`${done}知らせのメールは送れませんでした。運用管理者に直接伝えてください`)
       setConfirm(null)
       router.refresh()
     } finally {

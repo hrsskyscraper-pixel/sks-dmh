@@ -245,7 +245,7 @@ export async function revokeCertification(params: {
 export async function addTeamMembership(employeeId: string, teamId: string): Promise<{ error?: string }> {
   const check = await assertCanActOn(employeeId)
   if ('error' in check) return { error: check.error }
-  const { db } = check
+  const { db, actor } = check
 
   const { error } = await db.from('team_members').insert({ team_id: teamId, employee_id: employeeId })
   if (error) {
@@ -256,6 +256,19 @@ export async function addTeamMembership(employeeId: string, teamId: string): Pro
     }
     console.error('[addTeamMembership]', error)
     return { error: '追加に失敗しました' }
+  }
+  // 誰が足したかを残す（チームの画面の追加と同じ形。店長が自分で足したメンバーを止められないようにする判定にも使う）
+  const now = new Date().toISOString()
+  const { error: logError } = await db.from('team_change_requests').insert({
+    requested_by: actor.id, request_type: 'add_member', team_id: teamId,
+    payload: { employee_id: employeeId, via: 'employee_page' },
+    status: 'approved' as const, reviewed_by: actor.id, reviewed_at: now, review_comment: '直接実行',
+  })
+  if (logError) {
+    // 記録が無いと、誰が足したか追えない。追加を取りやめる
+    console.error('[addTeamMembership] log', logError)
+    await db.from('team_members').delete().eq('team_id', teamId).eq('employee_id', employeeId)
+    return { error: '記録を残せなかったので、追加を取りやめました。時間をおいてもう一度お試しください' }
   }
   revalidatePath(`/admin/employees/${employeeId}`)
   return {}
